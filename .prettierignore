@@ -1,0 +1,19 @@
+# Build and generated output
+dist/
+.astro/
+node_modules/
+package-lock.json
+
+# Binary assets
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.avif
+*.gif
+*.mp4
+*.webm
+*.mov
+*.m4v
+*.ogv
+*.pdf

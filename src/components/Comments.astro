@@ -1,0 +1,127 @@
+---
+import { SITE } from '../site';
+
+const { giscus } = SITE;
+---
+
+<section class="post-comments" aria-labelledby="comments-heading">
+  <h2 id="comments-heading" class="post-comments__heading">
+    Comments
+  </h2>
+
+  <div
+    class="giscus"
+    data-giscus-container
+    data-repo={giscus.repo}
+    data-repo-id={giscus.repoId}
+    data-category={giscus.category}
+    data-category-id={giscus.categoryId}
+    data-mapping={giscus.mapping}
+    data-strict={giscus.strict}
+    data-reactions-enabled={giscus.reactionsEnabled}
+    data-emit-metadata={giscus.emitMetadata}
+    data-input-position={giscus.inputPosition}
+    data-lang={giscus.lang}
+    data-loading={giscus.loading}
+  ></div>
+
+  <noscript>
+    <p class="post-comments__noscript">
+      JavaScript is required to load comments.
+    </p>
+  </noscript>
+</section>
+
+<style>
+  .post-comments {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .post-comments__heading {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 500;
+  }
+
+  .post-comments__noscript {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+</style>
+
+<script>
+  const setupGiscus = () => {
+    const container = document.querySelector<HTMLElement>(
+      '[data-giscus-container]',
+    );
+    if (!container) return;
+    if (container.querySelector('script, iframe')) return;
+
+    const getGiscusTheme = () =>
+      document.documentElement.dataset.theme === 'dark'
+        ? 'noborder_dark'
+        : 'noborder_light';
+
+    let syncedTheme = getGiscusTheme();
+
+    const script = document.createElement('script');
+    // Giscus repoId and categoryId in SITE.giscus are public client-side IDs, not secrets
+    script.src = 'https://giscus.app/client.js';
+    script.crossOrigin = 'anonymous';
+    script.async = true;
+
+    for (const [key, value] of Object.entries(container.dataset)) {
+      if (key === 'giscusContainer' || value === undefined) continue;
+      script.dataset[key] = value;
+    }
+    script.dataset.theme = syncedTheme;
+    container.appendChild(script);
+
+    const syncIframeTheme = (theme: string) => {
+      const iframe = container.querySelector<HTMLIFrameElement>(
+        'iframe.giscus-frame',
+      );
+      if (!iframe?.contentWindow) return false;
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme } } },
+        'https://giscus.app',
+      );
+      syncedTheme = theme;
+      return true;
+    };
+
+    const observer = new MutationObserver(() => {
+      const nextTheme = getGiscusTheme();
+      if (nextTheme !== syncedTheme) {
+        syncIframeTheme(nextTheme);
+      }
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== 'https://giscus.app') return;
+      if (
+        !event.data ||
+        typeof event.data !== 'object' ||
+        !('giscus' in event.data)
+      ) {
+        return;
+      }
+      const nextTheme = getGiscusTheme();
+      if (nextTheme !== syncedTheme) {
+        syncIframeTheme(nextTheme);
+      }
+    });
+  };
+
+  setupGiscus();
+</script>

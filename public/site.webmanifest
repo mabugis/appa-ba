@@ -1,0 +1,16 @@
+{
+  "name": "appa.ba",
+  "short_name": "appa.ba",
+  "description": "Mubarak Appa Bugis - projects, photography, and blog.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf9f5",
+  "theme_color": "#141413",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

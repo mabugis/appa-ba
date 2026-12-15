@@ -1,0 +1,222 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import PixelA from './PixelA.astro';
+import bqweryCover from '../assets/projects/bqwery-cover.png';
+import smarthomePhoto from '../assets/projects/smarthome-hardware.jpg';
+import fitmanagerCover from '../assets/projects/fitmanager-cover.png';
+import { SITE, type ProjectId } from '../site';
+
+interface CoverConfig {
+  src: ImageMetadata;
+  width: number;
+  format?: 'png' | 'webp';
+  quality?: number;
+  positionClass: string;
+}
+
+const projectCovers: Partial<Record<ProjectId, CoverConfig>> = {
+  bqwery: {
+    src: bqweryCover,
+    width: Math.min(bqweryCover.width, 1600),
+    format: 'png',
+    positionClass: 'media-img--bqwery',
+  },
+  smarthome: {
+    src: smarthomePhoto,
+    width: smarthomePhoto.width,
+    quality: 96,
+    positionClass: 'media-img--smarthome',
+  },
+  fitmanager: {
+    src: fitmanagerCover,
+    width: Math.min(fitmanagerCover.width, 1600),
+    format: 'webp',
+    quality: 95,
+    positionClass: 'media-img--fitmanager',
+  },
+};
+---
+
+<section id="projects" class="home-section" aria-labelledby="projects-heading">
+  <h2 id="projects-heading" class="section-title">
+    Projects
+  </h2>
+
+  <div class="projects-list">
+    {SITE.projects.map((project) => {
+      const cover = projectCovers[project.id];
+      return (
+        <article class="project-entry">
+          <div class="project-media">
+            {cover ? (
+              <Image
+                src={cover.src}
+                alt={project.imageAlt}
+                width={cover.width}
+                format={cover.format}
+                quality={cover.quality}
+                loading="lazy"
+                decoding="async"
+                class:list={['media-img', cover.positionClass]}
+              />
+            ) : (
+              <div class="media-monogram">
+                <PixelA size={68} label={project.imageAlt} />
+              </div>
+            )}
+          </div>
+
+          <div class="project-body">
+            <div class="project-meta">
+              <span>{project.period}</span>
+              {project.isPrivate && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>Private</span>
+                </>
+              )}
+            </div>
+
+            <h3 class="project-name">{project.name}</h3>
+            <p class="project-desc">{project.description}</p>
+            <p class="project-stack">{project.tags.join(' · ')}</p>
+
+            {project.links && project.links.length > 0 && (
+              <div class="project-links">
+                {project.links.map((link) => (
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-link"
+                  >
+                    {link.label} ↗
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .projects-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: center;
+    padding-block: 2.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .project-entry:first-child {
+    padding-top: 1.5rem;
+  }
+
+  .project-entry:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .project-media {
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+
+  .media-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .media-img--bqwery {
+    object-position: center;
+  }
+
+  .media-img--smarthome {
+    object-position: 50% 39%;
+  }
+
+  .media-img--fitmanager {
+    object-position: top center;
+  }
+
+  .media-monogram {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--text) 16%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 18px 18px;
+  }
+
+  .project-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .project-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .project-name {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .project-desc {
+    font-size: 0.9375rem;
+    line-height: 1.68;
+    color: var(--text-secondary);
+    text-wrap: pretty;
+  }
+
+  .project-stack {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.15rem;
+    padding-top: 0.15rem;
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 44rem) {
+    .project-entry {
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+      padding-block: 1.9rem;
+    }
+  }
+</style>

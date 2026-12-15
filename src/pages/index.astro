@@ -1,0 +1,279 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactSection from '../components/ContactSection.astro';
+import ProjectsSection from '../components/ProjectsSection.astro';
+import { SITE } from '../site';
+
+const { about } = SITE;
+---
+
+<BaseLayout activeTab="about">
+  <!-- Preserve #blog and #photos links from the earlier single-page site -->
+  <script is:inline>
+    (() => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#blog') {
+        window.location.replace('/blog');
+      } else if (hash === '#photos' || hash.startsWith('#photos-')) {
+        window.location.replace('/photos');
+      }
+    })();
+  </script>
+
+  <div class="home-col">
+    <section class="intro" aria-labelledby="about-name">
+      <div class="intro-head">
+        <h1 id="about-name" class="intro-name">
+          {SITE.name}
+        </h1>
+        <p class="intro-sub">{about.subtitle}</p>
+      </div>
+
+      <p class="intro-lead">{about.intro}</p>
+
+      <div class="timeline" aria-label="Current and previous roles">
+        {about.timeline.map((item) => (
+          <div class="timeline-item">
+            <span
+              class:list={[
+                'timeline-dot',
+                { 'timeline-dot--active': item.active },
+              ]}
+              aria-hidden="true"
+            />
+            <div class="timeline-head">
+              <span class="timeline-label">{item.label}</span>
+              <span class="timeline-period">{item.period}</span>
+            </div>
+            <div class="timeline-role">
+              <p class="timeline-title">{item.title}</p>
+              {item.href ? (
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-link timeline-org"
+                >
+                  {item.org} ↗
+                </a>
+              ) : (
+                <p class="timeline-org">{item.org}</p>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="bio">
+        {about.bio.map((paragraph) => (
+          <p>
+            {paragraph.map((segment) =>
+              typeof segment === 'string' ? (
+                segment
+              ) : (
+                <a href={segment.href} class="text-link">
+                  {segment.label}
+                </a>
+              ),
+            )}
+          </p>
+        ))}
+      </div>
+    </section>
+
+    <section class="stack-section" aria-labelledby="stack-heading">
+      <h2 id="stack-heading" class="meta-label section-heading">
+        Tools &amp; Stack
+      </h2>
+      <dl class="ledger">
+        {about.skills.map((group) => (
+          <div class="ledger-row">
+            <dt class="ledger-label">{group.label}</dt>
+            <dd class="ledger-value">{group.items.join(', ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <ContactSection />
+    <ProjectsSection />
+  </div>
+</BaseLayout>
+
+<style>
+  .home-col {
+    max-width: 46rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4.25rem;
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .intro-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .intro-name {
+    font-family: var(--font-serif);
+    font-size: clamp(2.35rem, 5.5vw, 3.25rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+  }
+
+  .intro-sub {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .intro-lead {
+    max-width: 42rem;
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    color: var(--text);
+    text-wrap: pretty;
+  }
+
+  .timeline {
+    max-width: 42rem;
+    padding-left: 1.25rem;
+    margin-left: 0.25rem;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    margin-block: 0.25rem;
+  }
+
+  .timeline-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: calc(-1.25rem - 4px);
+    top: 0.42rem;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--border-hover);
+  }
+
+  .timeline-dot--active {
+    background: var(--status-active);
+  }
+
+  .timeline-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .timeline-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .timeline-period {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .timeline-role {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+  }
+
+  .timeline-title {
+    font-size: 0.96875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text);
+  }
+
+  .timeline-org {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
+
+  .bio {
+    max-width: 42rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--text-secondary);
+    text-wrap: pretty;
+  }
+
+  .stack-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .section-heading {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-weight: 400;
+  }
+
+  .ledger {
+    border-top: 1px solid var(--border);
+  }
+
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.4rem 1.5rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ledger-label {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--text-muted);
+  }
+
+  .ledger-value {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 38rem) {
+    .home-col {
+      gap: 3.5rem;
+    }
+
+    .ledger-row {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+</style>

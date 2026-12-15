@@ -1,0 +1,125 @@
+---
+import { getCollection } from 'astro:content';
+import { getImage, Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoLightbox from '../components/PhotoLightbox.astro';
+import type { PhotoMeta } from '../scripts/photo-lightbox';
+import { formatDate } from '../utils/format';
+
+const photos = (await getCollection('photos')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const photoItems = await Promise.all(
+  photos.map(async (entry) => {
+    const full = await getImage({
+      src: entry.data.image,
+      width: Math.min(entry.data.image.width, 2400),
+      format: 'webp',
+      quality: 92,
+    });
+    return {
+      entry,
+      fullSrc: full.src,
+    };
+  }),
+);
+---
+
+<BaseLayout
+  title="photos"
+  description="Minimalist photography archive with direct EXIF metadata."
+  activeTab="photos"
+>
+  <header class="page-header">
+    <h1 class="page-title">Photos</h1>
+  </header>
+
+  {photoItems.length > 0 ? (
+    <div class="photos-grid">
+      {photoItems.map(({ entry, fullSrc }, idx) => {
+        const { title, image, alt, date, location, tags, raw } = entry.data;
+        const payload: PhotoMeta = {
+          title,
+          alt,
+          date: formatDate(date),
+          location: location || '',
+          tags,
+          raw,
+          fullSrc,
+        };
+
+        return (
+          <article class="photo-item">
+            <button
+              type="button"
+              class="photo-trigger"
+              data-photo-open
+              data-photo-meta={JSON.stringify(payload)}
+              aria-label={`View ${title} and EXIF metadata`}
+            >
+              <Image
+                src={image}
+                alt={alt}
+                width={680}
+                loading={idx < 9 ? 'eager' : 'lazy'}
+                decoding="async"
+                class="photo-img"
+              />
+            </button>
+          </article>
+        );
+      })}
+    </div>
+  ) : (
+    <p class="empty-state">No photographs yet.</p>
+  )}
+
+  <PhotoLightbox />
+</BaseLayout>
+
+<style>
+  .photos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .photo-trigger {
+    display: block;
+    width: 100%;
+    padding: 0;
+    aspect-ratio: 4 / 3;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 150ms ease;
+  }
+
+  .photo-trigger:hover {
+    border-color: var(--border-hover);
+  }
+
+  .photo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .empty-state {
+    padding-block: 3rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 46rem) {
+    .photos-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+  }
+</style>

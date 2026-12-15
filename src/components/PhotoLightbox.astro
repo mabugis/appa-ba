@@ -1,0 +1,349 @@
+---
+import ChevronLeftIcon from '../assets/icons/chevron-left.svg';
+import ChevronRightIcon from '../assets/icons/chevron-right.svg';
+---
+
+<dialog
+  class="lightbox"
+  data-photo-dialog
+  tabindex="-1"
+  aria-label="Photo and EXIF viewer"
+>
+  <div class="lightbox__layout">
+    <div class="lightbox__bar">
+      <span class="lightbox__counter" data-dialog-counter>
+        001 / 001
+      </span>
+      <button
+        type="button"
+        class="lightbox__close"
+        data-dialog-close
+        aria-label="Close viewer (Escape)"
+      >
+        Close ×
+      </button>
+    </div>
+
+    <div class="lightbox__media" data-dialog-stage>
+      <button
+        type="button"
+        class="lightbox__arrow lightbox__arrow--prev"
+        data-dialog-prev
+        aria-label="Previous photo"
+      >
+        <ChevronLeftIcon width={18} height={18} aria-hidden="true" />
+      </button>
+
+      <img alt="" data-dialog-img class="lightbox__img" />
+
+      <button
+        type="button"
+        class="lightbox__arrow lightbox__arrow--next"
+        data-dialog-next
+        aria-label="Next photo"
+      >
+        <ChevronRightIcon width={18} height={18} aria-hidden="true" />
+      </button>
+    </div>
+
+    <aside class="lightbox__exif" aria-label="EXIF metadata">
+      <div class="exif-head">
+        <h2 class="lightbox__title" data-dialog-title></h2>
+        <p class="lightbox__sub" data-dialog-sub></p>
+      </div>
+
+      <dl class="exif-list" data-dialog-raw></dl>
+      <p class="exif-empty" data-dialog-empty hidden>
+        No EXIF metadata available.
+      </p>
+
+      <div class="exif-tags" data-dialog-tags hidden></div>
+    </aside>
+  </div>
+</dialog>
+
+<style>
+  :global(html.is-lightbox-open),
+  :global(body.is-lightbox-open) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .lightbox {
+    width: calc(100vw - 1.5rem);
+    height: calc(100dvh - 1.5rem);
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  .lightbox:focus,
+  .lightbox:focus-visible {
+    outline: none;
+  }
+
+  .lightbox::backdrop {
+    background: rgba(20, 20, 19, 0.72);
+  }
+
+  .lightbox[open] {
+    display: block;
+  }
+
+  .lightbox__layout {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'media bar'
+      'media exif';
+    min-height: 0;
+  }
+
+  .lightbox__bar {
+    grid-area: bar;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.35rem;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lightbox__counter {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .lightbox__close {
+    padding: 0.1rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--text-secondary);
+    transition: color 140ms ease;
+  }
+
+  .lightbox__close:hover {
+    color: var(--text);
+  }
+
+  .lightbox__media {
+    grid-area: media;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 1.25rem;
+    background: var(--bg-mat);
+    overflow: hidden;
+  }
+
+  .lightbox__img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    user-select: none;
+    transition: opacity 150ms ease;
+  }
+
+  .lightbox__img.is-loading {
+    opacity: 0;
+  }
+
+  .lightbox__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      opacity 140ms ease;
+  }
+
+  .lightbox__arrow:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--border-strong);
+  }
+
+  .lightbox__arrow:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  .lightbox__arrow--prev {
+    left: 0.9rem;
+  }
+
+  .lightbox__arrow--next {
+    right: 0.9rem;
+  }
+
+  .lightbox__exif {
+    grid-area: exif;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1.5rem 1.35rem;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .exif-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .lightbox__title {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .lightbox__sub {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .exif-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border);
+  }
+
+  .exif-list :global(.exif-row) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.58rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .exif-list :global(dt) {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+
+  .exif-list :global(dd) {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--text);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .exif-empty {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--text-muted);
+  }
+
+  .exif-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .exif-tags[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 54rem) {
+    .lightbox {
+      width: 100vw;
+      height: 100dvh;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .lightbox__layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto minmax(50dvh, 62dvh) minmax(0, 1fr);
+      grid-template-areas:
+        'bar'
+        'media'
+        'exif';
+    }
+
+    .lightbox__bar {
+      padding: 0.75rem 1.1rem;
+      border-left: 0;
+    }
+
+    .lightbox__media {
+      padding: 0.5rem;
+    }
+
+    .lightbox__arrow {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .lightbox__arrow--prev {
+      left: 0.5rem;
+    }
+
+    .lightbox__arrow--next {
+      right: 0.5rem;
+    }
+
+    .lightbox__exif {
+      padding: 1.1rem;
+      border-left: 0;
+      border-top: 1px solid var(--border);
+      gap: 1rem;
+    }
+
+    .lightbox__title {
+      font-size: 1.25rem;
+    }
+  }
+</style>
+
+<script>
+  import { setupPhotoLightbox } from '../scripts/photo-lightbox';
+  setupPhotoLightbox();
+</script>

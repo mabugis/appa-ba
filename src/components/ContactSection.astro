@@ -1,0 +1,78 @@
+---
+import type { SvgComponent } from 'astro/types';
+import type { ImageMetadata } from 'astro';
+import EmailIcon from '../assets/icons/email.svg';
+import GithubIcon from '../assets/icons/github.svg';
+import LinkedinIcon from '../assets/icons/linkedin.svg';
+import ResumeIcon from '../assets/icons/resume.svg';
+import { SITE, type ContactId } from '../site';
+
+const ICONS: Record<ContactId, SvgComponent & ImageMetadata> = {
+  email: EmailIcon,
+  github: GithubIcon,
+  linkedin: LinkedinIcon,
+  resume: ResumeIcon,
+};
+---
+
+<section id="contact" class="home-section" aria-labelledby="contact-heading">
+  <h2 id="contact-heading" class="section-title">
+    Contact
+  </h2>
+
+  <div class="contact-pills">
+    {SITE.contact.map((item) => {
+      const Icon = ICONS[item.id];
+      return (
+        <a
+          href={item.href}
+          target={item.external ? '_blank' : undefined}
+          rel={item.external ? 'noopener noreferrer' : undefined}
+          class="contact-pill"
+        >
+          <Icon
+            class="contact-icon"
+            width={17}
+            height={17}
+            aria-hidden="true"
+          />
+          <span>{item.handle}</span>
+        </a>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .contact-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+  }
+
+  .contact-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-decoration: none;
+    transition: background-color 140ms ease;
+  }
+
+  .contact-pill:hover {
+    background: color-mix(in srgb, var(--text) 9%, var(--bg));
+  }
+
+  .contact-icon {
+    flex-shrink: 0;
+  }
+</style>

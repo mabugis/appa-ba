@@ -1,0 +1,16 @@
+{
+  "title": "IMGP8000",
+  "image": "../../assets/photos/imgp8000.jpg",
+  "alt": "IMGP8000 - shot on Pentax K-x",
+  "date": "2024-01-06T14:44:37Z",
+  "tags": [],
+  "raw": {
+    "camera": "Pentax K-x",
+    "focalLength": "58mm",
+    "aperture": "f/5",
+    "shutter": "1/200s",
+    "iso": 100,
+    "format": "JPEG",
+    "dimensions": "4288x2848"
+  }
+}

@@ -1,0 +1,234 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Comments from '../../components/Comments.astro';
+import { formatDate } from '../../utils/format';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  );
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newerPost: index > 0 ? posts[index - 1] : null,
+      olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }));
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content } = await render(post);
+const formattedDate = formatDate(post.data.pubDate);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  ogType="article"
+  publishedTime={post.data.pubDate.toISOString()}
+  activeTab="blog"
+>
+  <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+
+  <div class="reading-col post-wrap">
+    <nav class="post-nav" aria-label="Blog navigation">
+      <a href="/blog" class="back-link">
+        &larr; Back to blog
+      </a>
+    </nav>
+
+    <article class="post-article">
+      <header class="post-header">
+        <div class="post-header__meta">
+          <time datetime={post.data.pubDate.toISOString()}>
+            {formattedDate}
+          </time>
+        </div>
+
+        <h1 class="post-header__title">{post.data.title}</h1>
+        <p class="post-header__desc">{post.data.description}</p>
+      </header>
+
+      <div class="prose" data-article-body>
+        <Content />
+      </div>
+    </article>
+
+    {(newerPost || olderPost) && (
+      <nav class="post-siblings" aria-label="Adjacent posts">
+        {newerPost ? (
+          <a href={`/blog/${newerPost.id}`} class="sibling-link">
+            <span class="sibling-label">&larr; Newer</span>
+            <span class="sibling-title">{newerPost.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+
+        {olderPost && (
+          <a
+            href={`/blog/${olderPost.id}`}
+            class="sibling-link sibling-link--right"
+          >
+            <span class="sibling-label">Older &rarr;</span>
+            <span class="sibling-title">{olderPost.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )}
+
+    <Comments />
+  </div>
+</BaseLayout>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    width: 0%;
+    height: 2px;
+    background: var(--text);
+    transition: width 60ms linear;
+  }
+
+  .post-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .post-nav {
+    display: flex;
+  }
+
+  .back-link {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 140ms ease;
+  }
+
+  .back-link:hover {
+    color: var(--text);
+  }
+
+  .post-article {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+
+  .post-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .post-header__title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4.5vw, 2.85rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .post-header__desc {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .post-siblings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .sibling-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-decoration: none;
+  }
+
+  .sibling-link--right {
+    text-align: right;
+  }
+
+  .sibling-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .sibling-title {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 140ms ease;
+  }
+
+  .sibling-link:hover .sibling-title {
+    text-decoration-color: var(--text);
+  }
+
+  @media (max-width: 36rem) {
+    .post-siblings {
+      grid-template-columns: 1fr;
+    }
+
+    .sibling-link--right {
+      text-align: left;
+    }
+  }
+</style>
+
+<script>
+  const setupReadingProgress = () => {
+    const bar = document.querySelector<HTMLElement>('[data-reading-progress]');
+    const article = document.querySelector<HTMLElement>('[data-article-body]');
+    if (!bar || !article) return;
+
+    const update = () => {
+      const rect = article.getBoundingClientRect();
+      const total = Math.max(
+        1,
+        article.offsetHeight - window.innerHeight * 0.6,
+      );
+      const progress = Math.min(1, Math.max(0, -rect.top / total));
+      bar.style.width = `${Math.round(progress * 100)}%`;
+    };
+
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  };
+
+  setupReadingProgress();
+</script>
